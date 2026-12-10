@@ -1,0 +1,9 @@
+*.jks
+keystore.properties
+local.properties
+build/
+.gradle/
+.kotlin/
+target/
+.idea/
+*.zip
