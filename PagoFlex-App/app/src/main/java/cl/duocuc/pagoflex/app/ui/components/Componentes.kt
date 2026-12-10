@@ -360,15 +360,34 @@ fun CampoContrasena(valor: String, onValorCambia: (String) -> Unit, etiqueta: St
 @Composable
 fun CampoRut(valor: String, onValorCambia: (String) -> Unit, etiqueta: String, error: String? = null) {
     OutlinedTextField(
-        value = TextFieldValue(valor, TextRange(valor.length)),
-        onValueChange = { onValorCambia(ReglasDeNegocio.formatearRut(it.text)) },
+        value = ReglasDeNegocio.rutSinFormato(valor),
+        onValueChange = { onValorCambia(ReglasDeNegocio.formatearRut(it)) },
+        visualTransformation = FormatoRut,
         modifier = Modifier.fillMaxWidth(), label = { Text(etiqueta) }, placeholder = { Text("12.345.678-5") },
         leadingIcon = { Icono(R.drawable.ic_rut, tamano = 20.dp) },
         trailingIcon = if (error != null) { { IconoError() } } else null,
         isError = error != null, supportingText = { Text(error ?: "Escribe solo números y K; los puntos y el guion se ponen solos") },
         singleLine = true, shape = RoundedCornerShape(14.dp),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, capitalization = KeyboardCapitalization.Characters)
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Ascii, capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false
+        )
     )
+}
+
+private object FormatoRut : VisualTransformation {
+    override fun filter(text: AnnotatedString): TransformedText {
+        val crudo = text.text
+        if (ReglasDeNegocio.rutSinFormato(crudo) != crudo) return TransformedText(text, OffsetMapping.Identity)
+        val formateado = ReglasDeNegocio.formatearRut(crudo)
+        val posiciones = formateado.indices.filter { formateado[it] != '.' && formateado[it] != '-' }
+        val mapeo = object : OffsetMapping {
+            override fun originalToTransformed(offset: Int): Int =
+                if (offset <= 0) 0 else posiciones[minOf(offset, posiciones.size) - 1] + 1
+
+            override fun transformedToOriginal(offset: Int): Int = posiciones.count { it < offset }
+        }
+        return TransformedText(AnnotatedString(formateado), mapeo)
+    }
 }
 
 @Composable

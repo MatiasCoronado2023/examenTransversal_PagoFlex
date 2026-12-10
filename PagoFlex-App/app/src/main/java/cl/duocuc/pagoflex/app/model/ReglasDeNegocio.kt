@@ -152,9 +152,13 @@ object ReglasDeNegocio {
         return limpio.last() == dv
     }
 
-    fun formatearRut(texto: String): String {
+    fun rutSinFormato(texto: String): String {
         val limpio = texto.uppercase().filter { it.isDigit() || it == 'K' }
-        val valido = limpio.filterIndexed { i, letra -> letra != 'K' || i == limpio.lastIndex }.take(9)
+        return limpio.filterIndexed { i, letra -> letra != 'K' || i == limpio.lastIndex }.take(9)
+    }
+
+    fun formatearRut(texto: String): String {
+        val valido = rutSinFormato(texto)
         if (valido.length < 2) return valido
         val cuerpo = valido.dropLast(1).reversed().chunked(3).joinToString(".").reversed()
         return "$cuerpo-${valido.last()}"

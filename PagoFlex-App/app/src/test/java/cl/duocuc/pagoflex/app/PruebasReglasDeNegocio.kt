@@ -159,4 +159,11 @@ class PruebasReglasDeNegocio {
         assertEquals("El nombre no puede tener números", errores["nombre"])
         assertNull(ReglasDeNegocio.validarPersona("Camila Rojas", "c@correo.cl", "", telefonoObligatorio = false)["nombre"])
     }
+
+    @Test fun rutSinFormatoGuardaSoloLoQueSeEscribe() {
+        assertEquals("158342073", ReglasDeNegocio.rutSinFormato("15.834.207-3"))
+        assertEquals("16248317K", ReglasDeNegocio.rutSinFormato("16.248.317-k"))
+        assertEquals("1", ReglasDeNegocio.rutSinFormato("K1"))
+        assertEquals("123456789", ReglasDeNegocio.rutSinFormato("1234567890"))
+    }
 }
